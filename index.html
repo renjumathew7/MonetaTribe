@@ -8,20 +8,20 @@
     <meta name="theme-color" content="#176b55">
     <meta name="description" content="Smarter family budgeting. Together.">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" href="monetatribe-mark.png">
-    <link rel="apple-touch-icon" href="pwa-icon-192.png">
+    <link rel="icon" type="image/png" href="monetatribe-family-icon.png">
+    <link rel="apple-touch-icon" href="monetatribe-family-icon.png">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="app-container">
 
     <section class="login-card" id="sessionLoadingPage">
-        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <div class="brand-lockup"><img src="monetatribe-family-mark.png" alt="MonetaTribe family logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
         <p class="auth-intro">Checking your session…</p>
     </section>
 
     <section class="login-card" id="loginPage" hidden>
-        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe family savings and growth logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <div class="brand-lockup"><img src="monetatribe-family-mark.png" alt="MonetaTribe family logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
         <h2>Welcome back</h2><p class="auth-intro">Sign in to continue managing your money.</p>
         <form id="loginForm">
             <label for="loginEmail">Email</label>
@@ -38,7 +38,7 @@
     </section>
 
     <section id="createAccountPage" class="login-card" hidden>
-        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <div class="brand-lockup"><img src="monetatribe-family-mark.png" alt="MonetaTribe family logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
         <h2>Create your account</h2><p class="auth-intro">A clearer way to manage your monthly budget.</p>
         <form id="registerForm">
             <label for="registerName">Full Name</label>
@@ -61,7 +61,7 @@
     </section>
 
     <section id="resetPasswordPage" class="login-card" hidden>
-        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <div class="brand-lockup"><img src="monetatribe-family-mark.png" alt="MonetaTribe family logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
         <h2 id="resetPageTitle">Reset your password</h2>
         <p class="auth-intro" id="resetPageIntro">Enter your registered email address and we’ll send you a secure reset link.</p>
 
@@ -86,21 +86,27 @@
 
     <section id="homePage" class="dashboard" hidden>
         <header class="dashboard-header">
-            <div class="dashboard-brand"><img src="monetatribe-mark.png" alt=""><div><h1>MonetaTribe</h1><p id="budgetPeriod">Monthly Budget</p></div></div>
+            <div class="dashboard-header-main">
+                <div class="dashboard-brand"><img src="monetatribe-family-mark.png" alt=""><div><h1>Moneta<span class="dashboard-brand-accent">Tribe</span></h1><span class="dashboard-brand-caption">Smarter family budgeting</span></div></div>
+            </div>
             <div class="user-profile-shortcut">
                 <button type="button" id="viewProfileButton" class="user-avatar-button" aria-label="Open profile" title="Open profile">
                     <img id="dashboardUserAvatar" src="avatars/adult-man.svg" alt="">
                 </button>
                 <span id="dashboardUserLastName" class="user-avatar-name">User</span>
+            </div>
+            <div id="budgetProfileControls" class="dashboard-profile-controls" hidden>
+                <button type="button" id="familyDashboardChatButton" class="secondary-button family-dashboard-chat" hidden>
+                    <svg class="family-dashboard-chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5a7.5 7.5 0 1 1 17-3Z"/><path d="M8 11h8M8 14h5"/></svg>
+                    <span>Chat</span>
+                    <span id="familyDashboardChatUnreadBadge" class="family-chat-unread-badge" hidden></span>
+                </button>
                 <div id="budgetProfileToggle" class="budget-profile-switcher" hidden>
                     <span class="budget-profile-switcher-label">Budget profile</span>
                     <div class="budget-profile-tabs" role="group" aria-label="Choose budget profile">
                         <button type="button" id="familyBudgetButton" class="budget-profile-tab budget-profile-tab-family" aria-pressed="false">Family</button>
                         <button type="button" id="personalBudgetButton" class="budget-profile-tab" aria-pressed="true">Personal</button>
                     </div>
-                    <button type="button" id="familyDashboardChatButton" class="secondary-button family-dashboard-chat" hidden>
-                        Chat <span id="familyDashboardChatUnreadBadge" class="family-chat-unread-badge" hidden></span>
-                    </button>
                 </div>
             </div>
         </header>
@@ -158,6 +164,16 @@
                     <button type="button" id="logoutButton" class="danger-button">Logout</button>
                 </div>
             </form>
+            <section class="profile-appearance" aria-labelledby="appearanceHeading">
+                <div class="profile-appearance-copy">
+                    <h2 id="appearanceHeading">Appearance</h2>
+                    <p>Choose your preferred app theme on this device.</p>
+                </div>
+                <button type="button" id="themeModeToggle" class="theme-mode-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+                    <span class="theme-mode-setting"><strong>Dark mode</strong><small id="themeModeStatus">Off</small></span>
+                    <span class="theme-switch-track" aria-hidden="true"><span></span></span>
+                </button>
+            </section>
             <section id="familyManagement" class="family-management">
                 <h2>Family</h2>
                 <p id="familyProfileStatus" class="available-balance-note">Create a family budget or join one with a member’s six digit code.</p>
@@ -211,6 +227,7 @@
         </header>
         <section class="summary-card family-chat-panel">
             <p id="familyChatStatus" class="family-chat-status" role="status" aria-live="polite"></p>
+            <div id="familyChatOnlineMembers" class="family-chat-online-members" aria-live="polite" aria-label="Family members online"></div>
             <button type="button" id="loadOlderFamilyMessages" class="text-button" hidden>Load earlier messages</button>
             <div id="familyChatMessages" class="family-chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
             <form id="familyChatForm" class="family-chat-form">

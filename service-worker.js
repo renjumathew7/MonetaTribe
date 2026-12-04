@@ -1,11 +1,12 @@
-const CACHE_NAME = "monetatribe-shell-v8";
+const CACHE_NAME = "monetatribe-shell-v10";
 const APP_SHELL = [
     "./index.html",
     "./style.css",
     "./script.js",
     "./supabase-config.js",
     "./manifest.webmanifest",
-    "./monetatribe-mark.png",
+    "./monetatribe-family-mark.png",
+    "./monetatribe-family-icon.png",
     "./monetatribe-logo.png",
     "./pwa-icon-192.png",
     "./pwa-icon-512.png",

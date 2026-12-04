@@ -1,10 +1,9 @@
 const { app, BrowserWindow, shell } = require("electron");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
 
 const appDirectory = path.resolve(__dirname, "..");
-const appEntry = path.join(appDirectory, "index.html");
-const appOrigin = pathToFileURL(`${appDirectory}${path.sep}`).href;
+const appUrl = "https://renjumathew7.github.io/MonetaTribe/";
+const appAddress = new URL(appUrl);
 
 app.setName("MonetaTribe");
 
@@ -16,7 +15,7 @@ function createWindow() {
         minHeight: 640,
         show: false,
         autoHideMenuBar: true,
-        icon: path.join(appDirectory, "pwa-icon-512.png"),
+        icon: path.join(appDirectory, "monetatribe-family-icon.png"),
         backgroundColor: "#f3f6f3",
         webPreferences: {
             contextIsolation: true,
@@ -31,12 +30,14 @@ function createWindow() {
         return { action: "deny" };
     });
     window.webContents.on("will-navigate", (event, url) => {
-        if (url.startsWith(appOrigin)) return;
+        let destination;
+        try { destination = new URL(url); } catch {}
+        if (destination?.origin === appAddress.origin && destination.pathname.startsWith(appAddress.pathname)) return;
         event.preventDefault();
         if (url.startsWith("https:") || url.startsWith("mailto:")) shell.openExternal(url);
     });
 
-    window.loadFile(appEntry);
+    window.loadURL(appUrl);
 }
 
 app.whenReady().then(() => {

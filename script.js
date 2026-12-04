@@ -1,6 +1,7 @@
 "use strict";
 
 const STORAGE_KEY = "monetaTribeData";
+const THEME_STORAGE_PREFIX = "monetaTribeTheme_";
 
 // Pages and elements use the IDs from index.html.
 if ("serviceWorker" in navigator && window.isSecureContext && window.location.protocol !== "file:") {
@@ -36,6 +37,7 @@ let activeFamilyJoinedAt = null;
 let familyChatChannel = null;
 let familyChatChannelId = null;
 let familyChatMessages = [];
+let familyChatOnlineMembers = new Map();
 let familyChatHasOlderMessages = false;
 let familyChatLoadingOlder = false;
 let familyChatMentionActiveIndex = 0;
@@ -52,6 +54,22 @@ let archivedTransactions = [];
 let archivedBudgetIds = [];
 let archiveManageMode = false;
 let budgetRolloverTimer = null;
+function applyThemeMode(mode) {
+    const normalizedMode = mode === "dark" ? "dark" : "light";
+    const isDark = normalizedMode === "dark";
+    document.documentElement.dataset.theme = normalizedMode;
+    const toggle = $("themeModeToggle");
+    if (toggle) {
+        toggle.setAttribute("aria-checked", String(isDark));
+        toggle.setAttribute("aria-label", `Dark mode ${isDark ? "on" : "off"}`);
+    }
+    setText("themeModeStatus", isDark ? "On" : "Off");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = isDark ? "#101713" : "#176b55";
+}
+function loadUserTheme(userId) {
+    applyThemeMode(userId ? localStorage.getItem(`${THEME_STORAGE_PREFIX}${userId}`) : "light");
+}
 function localDateISO(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -346,6 +364,7 @@ function restoreCachedBudgetProfile(cached) {
 
 async function loadCloudData(preferredMode = null) {
     if (!activeUser) return;
+    loadUserTheme(activeUser.id);
     loadBudgetCycleMode();
     const localMode = localStorage.getItem(`monetaTribeBudgetProfile_${activeUser.id}`);
     const savedMode = preferredMode === "family" || preferredMode === "personal"
@@ -673,6 +692,8 @@ function syncFamilyChatRealtime() {
         unsubscribeFamilyChatRealtime();
         familyChatMessages = [];
         familyChatHasOlderMessages = false;
+        familyChatOnlineMembers.clear();
+        renderFamilyChatOnlineMembers();
         setFamilyChatUnreadBadge(0);
         return;
     }
@@ -682,15 +703,29 @@ function syncFamilyChatRealtime() {
     familyChatHasOlderMessages = false;
     familyChatChannelId = activeFamily.id;
     try {
-        familyChatChannel = supabaseClient.channel(`family-chat-${activeFamily.id}`)
+        familyChatChannel = supabaseClient.channel(`family-chat-${activeFamily.id}`, { config: { presence: { key: activeUser.id } } })
             .on("postgres_changes", {
                 event: "INSERT",
                 schema: "public",
                 table: "family_messages",
                 filter: `family_id=eq.${activeFamily.id}`
             }, handleFamilyChatMessage)
+            .on("presence", { event: "sync" }, () => {
+                syncFamilyChatOnlineMembers();
+            })
+            .on("presence", { event: "join" }, () => {
+                syncFamilyChatOnlineMembers();
+            })
+            .on("presence", { event: "leave" }, () => {
+                syncFamilyChatOnlineMembers();
+            })
             .subscribe((status, error) => {
-                if (status === "SUBSCRIBED") updateFamilyChatUnreadCount();
+                if (status === "SUBSCRIBED") {
+                    updateFamilyChatUnreadCount();
+                    familyChatChannel.track({ user_id: activeUser.id, display_name: getProfileFullName() || "Family member", online_at: new Date().toISOString() })
+                        .then(() => syncFamilyChatOnlineMembers())
+                        .catch(presenceError => console.warn("Could not publish family chat presence:", presenceError));
+                }
                 if ((status === "CHANNEL_ERROR" || error) && currentVisiblePageId === "familyChatPage") {
                     setText("familyChatStatus", "Live chat could not connect. Check your connection and reload.");
                 }
@@ -700,12 +735,62 @@ function syncFamilyChatRealtime() {
     }
 }
 
+function syncFamilyChatOnlineMembers() {
+    const next = new Map();
+    const presenceState = familyChatChannel?.presenceState?.() || {};
+    Object.entries(presenceState).forEach(([presenceKey, sessions]) => {
+        const latestSession = Array.isArray(sessions) ? sessions[sessions.length - 1] : null;
+        const userId = latestSession?.user_id || presenceKey;
+        if (!userId) return;
+        next.set(userId, { userId, displayName: latestSession?.display_name || "" });
+    });
+    familyChatOnlineMembers = next;
+    renderFamilyChatOnlineMembers();
+}
+
+function renderFamilyChatOnlineMembers() {
+    const container = $("familyChatOnlineMembers");
+    if (!container) return;
+    container.replaceChildren();
+    if (!activeFamily || !familyChatOnlineMembers.size) {
+        container.hidden = true;
+        return;
+    }
+    container.hidden = false;
+    const label = document.createElement("span");
+    label.className = "family-chat-online-label";
+    label.textContent = `Online · ${familyChatOnlineMembers.size}`;
+    container.append(label);
+    familyChatOnlineMembers.forEach(member => {
+        const author = familyTransactionAuthor(member.userId);
+        const name = member.displayName || author.name;
+        const chip = document.createElement("span");
+        chip.className = "family-chat-online-member";
+        chip.title = `${name} is online`;
+        const avatar = document.createElement("span");
+        avatar.className = "family-chat-online-avatar";
+        avatar.textContent = familyChatMessageInitials(name);
+        avatar.style.backgroundColor = author.background;
+        avatar.style.color = author.foreground;
+        const dot = document.createElement("span");
+        dot.className = "family-chat-online-dot";
+        dot.setAttribute("aria-hidden", "true");
+        const memberName = document.createElement("span");
+        memberName.className = "family-chat-online-name";
+        memberName.textContent = member.userId === activeUser?.id ? "You" : name;
+        chip.append(avatar, dot, memberName);
+        container.append(chip);
+    });
+}
+
 function unsubscribeFamilyChatRealtime() {
     if (familyChatChannel) {
         try { supabaseClient.removeChannel(familyChatChannel); } catch {}
     }
     familyChatChannel = null;
     familyChatChannelId = null;
+    familyChatOnlineMembers.clear();
+    renderFamilyChatOnlineMembers();
 }
 
 function markFamilyChatRead() {
@@ -1287,6 +1372,8 @@ function renderDashboard() {
         avatarButton.setAttribute("aria-label", `Open ${lastName === "User" ? "user" : lastName + "'s"} profile`);
         avatarButton.title = `Open ${lastName === "User" ? "user" : lastName + "'s"} profile`;
     }
+    const profileControls = $("budgetProfileControls");
+    if (profileControls) profileControls.hidden = !activeFamily;
     const profileToggle = $("budgetProfileToggle");
     if (profileToggle) profileToggle.hidden = !activeFamily;
     const dashboardChatButton = $("familyDashboardChatButton");
@@ -3349,6 +3436,11 @@ $("cancelEditTransaction")?.addEventListener("click", () => { $("editTransaction
 
 $("deleteTransactionsPeriod")?.addEventListener("click", deleteTransactionsByPeriod);
 $("deleteAllTransactions")?.addEventListener("click", deleteAllTransactions);
+$("themeModeToggle")?.addEventListener("click", () => {
+    const nextMode = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    if (activeUser?.id) localStorage.setItem(`${THEME_STORAGE_PREFIX}${activeUser.id}`, nextMode);
+    applyThemeMode(nextMode);
+});
 
 // Restore a normal session, but never route a password-recovery session to the dashboard.
 refreshAll();

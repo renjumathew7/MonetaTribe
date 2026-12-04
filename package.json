@@ -1,6 +1,6 @@
 {
   "name": "monetatribe-desktop",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "MonetaTribe family budgeting desktop app",
   "author": "Nayron Labs",
   "private": true,
@@ -27,6 +27,8 @@
       "style.css",
       "script.js",
       "supabase-config.js",
+      "monetatribe-family-mark.png",
+      "monetatribe-family-icon.png",
       "monetatribe-mark.png",
       "monetatribe-logo.png",
       "pwa-icon-192.png",
@@ -39,7 +41,7 @@
       "avatars/**/*"
     ],
     "win": {
-      "icon": "pwa-icon-512.png",
+      "icon": "monetatribe-family-icon.png",
       "target": [
         {
           "target": "nsis",
