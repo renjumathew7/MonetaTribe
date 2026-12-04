@@ -1,0 +1,59 @@
+{
+  "name": "monetatribe-desktop",
+  "version": "1.1.1",
+  "description": "MonetaTribe family budgeting desktop app",
+  "author": "Nayron Labs",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "postinstall": "install-electron",
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.1"
+  },
+  "build": {
+    "appId": "com.nayronlabs.monetatribe",
+    "productName": "MonetaTribe",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/main.cjs",
+      "index.html",
+      "style.css",
+      "script.js",
+      "supabase-config.js",
+      "monetatribe-mark.png",
+      "monetatribe-logo.png",
+      "pwa-icon-192.png",
+      "pwa-icon-512.png",
+      "pwa-icon-512-maskable.png",
+      "manifest.webmanifest",
+      "service-worker.js",
+      "privacy-policy.html",
+      "terms-and-conditions.html",
+      "avatars/**/*"
+    ],
+    "win": {
+      "icon": "pwa-icon-512.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MonetaTribe"
+    }
+  }
+}

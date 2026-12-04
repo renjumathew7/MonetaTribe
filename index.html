@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonetaTribe</title>
+    <meta name="theme-color" content="#176b55">
+    <meta name="description" content="Smarter family budgeting. Together.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="monetatribe-mark.png">
+    <link rel="apple-touch-icon" href="pwa-icon-192.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app-container">
+
+    <section class="login-card" id="sessionLoadingPage">
+        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <p class="auth-intro">Checking your session…</p>
+    </section>
+
+    <section class="login-card" id="loginPage" hidden>
+        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe family savings and growth logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <h2>Welcome back</h2><p class="auth-intro">Sign in to continue managing your money.</p>
+        <form id="loginForm">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" required placeholder="Enter your email">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required placeholder="Enter your password">
+            <label class="remember-me"><input type="checkbox" id="rememberMe"> Remember me</label>
+            <label class="remember-me"><input type="checkbox" id="keepLoggedIn"> Keep me logged in</label>
+            <div class="forgot-password-row"><button type="button" id="forgotPasswordButton" class="text-button">Forgot Password?</button></div>
+            <p id="message" role="status"></p>
+            <button type="submit" class="primary-button">Login</button>
+        </form>
+        <p>New here? <button type="button" id="createAccount" class="text-button">Create Account</button></p>
+    </section>
+
+    <section id="createAccountPage" class="login-card" hidden>
+        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <h2>Create your account</h2><p class="auth-intro">A clearer way to manage your monthly budget.</p>
+        <form id="registerForm">
+            <label for="registerName">Full Name</label>
+            <input type="text" id="registerName" required placeholder="Your name">
+            <label for="registerAge">Age</label>
+            <input type="number" id="registerAge" min="13" max="120" step="1" required placeholder="Your age">
+            <label for="registerGender">Gender</label>
+            <select id="registerGender" required>
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+            <label for="registerEmail">Email</label>
+            <input type="email" id="registerEmail" required placeholder="Your email">
+            <label for="registerPassword">Password</label>
+            <input type="password" id="registerPassword" required minlength="6" placeholder="At least 6 characters">
+            <button type="submit" class="primary-button">Create Account</button>
+        </form>
+        <button type="button" id="backToLogin" class="text-button">← Back to Login</button>
+    </section>
+
+    <section id="resetPasswordPage" class="login-card" hidden>
+        <div class="brand-lockup"><img src="monetatribe-mark.png" alt="MonetaTribe logo"><div><h1>MonetaTribe</h1><p>Your money. Your plan. Your future.</p></div></div>
+        <h2 id="resetPageTitle">Reset your password</h2>
+        <p class="auth-intro" id="resetPageIntro">Enter your registered email address and we’ll send you a secure reset link.</p>
+
+        <form id="forgotPasswordForm">
+            <label for="resetEmail">Email</label>
+            <input type="email" id="resetEmail" required placeholder="Enter your registered email">
+            <p id="resetMessage" role="status" aria-live="polite"></p>
+            <button type="submit" class="primary-button">Send Reset Link</button>
+        </form>
+
+        <form id="newPasswordForm" hidden>
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+            <label for="confirmNewPassword">Confirm New Password</label>
+            <input type="password" id="confirmNewPassword" required minlength="6" autocomplete="new-password" placeholder="Enter the password again">
+            <p id="newPasswordMessage" role="status" aria-live="polite"></p>
+            <button type="submit" class="primary-button">Update Password</button>
+        </form>
+
+        <button type="button" id="resetBackToLogin" class="text-button">← Back to Login</button>
+    </section>
+
+    <section id="homePage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div class="dashboard-brand"><img src="monetatribe-mark.png" alt=""><div><h1>MonetaTribe</h1><p id="budgetPeriod">Monthly Budget</p></div></div>
+            <div class="user-profile-shortcut">
+                <button type="button" id="viewProfileButton" class="user-avatar-button" aria-label="Open profile" title="Open profile">
+                    <img id="dashboardUserAvatar" src="avatars/adult-man.svg" alt="">
+                </button>
+                <span id="dashboardUserLastName" class="user-avatar-name">User</span>
+                <div id="budgetProfileToggle" class="budget-profile-switcher" hidden>
+                    <span class="budget-profile-switcher-label">Budget profile</span>
+                    <div class="budget-profile-tabs" role="group" aria-label="Choose budget profile">
+                        <button type="button" id="familyBudgetButton" class="budget-profile-tab budget-profile-tab-family" aria-pressed="false">Family</button>
+                        <button type="button" id="personalBudgetButton" class="budget-profile-tab" aria-pressed="true">Personal</button>
+                    </div>
+                    <button type="button" id="familyDashboardChatButton" class="secondary-button family-dashboard-chat" hidden>
+                        Chat <span id="familyDashboardChatUnreadBadge" class="family-chat-unread-badge" hidden></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div id="demoBudgetNotice" class="demo-notice" hidden><strong>Sample budget</strong><span>These example pockets are here to help you get started. Edit the amounts or replace them with your own budget.</span></div>
+        <section class="summary-card dashboard-summary">
+            <div class="dashboard-summary-heading">
+                <p>Actual Balance</p>
+                <span id="balanceStatusBadge" class="balance-status-chip">No spending recorded this period</span>
+            </div>
+            <h2 id="actualBalance">₹0</h2>
+            <div class="summary-details">
+                <div><p>Total Spent</p><h3 id="totalSpent">₹0</h3></div>
+                <div><p>Days Left</p><h3 id="daysLeft">0</h3></div>
+            </div>
+            <div class="balance-remaining-insight" role="status">
+                <div class="balance-remaining-stat"><span>Remaining cash</span><strong id="remainingIncomePercent">—</strong></div>
+                <p id="remainingIncomeInsight">Add your income to see how much remains after spending.</p>
+            </div>
+        </section>
+        <section class="envelopes-section">
+            <div class="section-heading"><h2>Your Pockets</h2><span id="envelopeCount">0 pockets</span></div>
+            <p class="pocket-history-hint">Select a Pocket to view its expense history.</p>
+            <div id="envelopeList"></div>
+        </section>
+        <section class="dashboard-actions">
+            <button type="button" class="primary-button" data-page="transactionPage">+ Add Transaction</button>
+            <button type="button" class="secondary-button" data-page="historyPage">Transaction History</button>
+            <button type="button" class="secondary-button" data-page="setupPage">Budget Setup</button>
+            <button type="button" class="secondary-button" data-page="transferPage">Transfer Between Pockets</button>
+        </section>
+    </section>
+
+    <section id="profilePage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1>Your Profile</h1><p>Account details</p></div>
+            <button type="button" id="profileBackToHome" class="text-button">← Dashboard</button>
+        </header>
+        <section class="summary-card">
+            <form id="editProfileForm" class="profile-inline-form">
+                <dl class="profile-details">
+                    <div><dt>Name</dt><dd><span id="profileName" class="profile-read-value">—</span><input type="text" id="editProfileName" class="profile-edit-control" aria-label="Full name" maxlength="100" required hidden></dd></div>
+                    <div><dt>Email</dt><dd id="profileEmail">—</dd></div>
+                    <div><dt>Phone</dt><dd id="profilePhone">—</dd></div>
+                    <div><dt>Age</dt><dd><span id="profileAge" class="profile-read-value">—</span><input type="number" id="editProfileAge" class="profile-edit-control" aria-label="Age" min="13" max="120" step="1" required hidden></dd></div>
+                    <div><dt>Gender</dt><dd><span id="profileGender" class="profile-read-value">—</span><select id="editProfileGender" class="profile-edit-control" aria-label="Gender" required hidden><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option></select></dd></div>
+                    <div><dt>Currency</dt><dd><span id="profileCurrency" class="profile-read-value">INR (₹)</span><select id="editProfileCurrency" class="profile-edit-control" aria-label="Currency" required hidden><option value="INR">INR — Indian Rupee (₹)</option><option value="USD">USD — US Dollar ($)</option></select></dd></div>
+                    <div><dt>Account created</dt><dd id="profileCreatedAt">—</dd></div>
+                </dl>
+                <p class="profile-form-note" id="profileCurrencyNote" hidden>Changing currency changes symbols and number grouping; it does not convert existing amounts.</p>
+                <p id="editProfileMessage" role="status" hidden></p>
+                <div class="profile-actions profile-edit-actions">
+                    <button type="button" id="editProfileButton" class="secondary-button">Edit Profile</button>
+                    <button type="submit" class="primary-button" hidden>Save Profile</button>
+                    <button type="button" id="cancelEditProfile" class="secondary-button" hidden>Cancel</button>
+                    <button type="button" id="logoutButton" class="danger-button">Logout</button>
+                </div>
+            </form>
+            <section id="familyManagement" class="family-management">
+                <h2>Family</h2>
+                <p id="familyProfileStatus" class="available-balance-note">Create a family budget or join one with a member’s six digit code.</p>
+                <div id="familyDetails" class="family-details" hidden>
+                    <p>Family: <strong id="familyNameDisplay"></strong></p>
+                    <p>Join code: <strong id="familyCodeDisplay"></strong></p>
+                    <p class="available-balance-note">Share this code with the people you want to add to this family budget.</p>
+                    <button type="button" id="openFamilyChatButton" class="secondary-button family-chat-launch" hidden>
+                        <span>Open Chat</span>
+                        <span id="familyChatUnreadBadge" class="family-chat-unread-badge" hidden></span>
+                    </button>
+                    <h3>Family Members</h3>
+                    <div id="familyMemberList" class="family-member-list" aria-live="polite"></div>
+                    <button type="button" id="exitFamilyButton" class="danger-button">Exit Family</button>
+                    <button type="button" id="deleteFamilyButton" class="danger-button" hidden>Delete Family</button>
+                </div>
+                <div id="familyForms" class="family-forms">
+                    <form id="createFamilyForm">
+                        <h3>Create a Family</h3>
+                        <label for="newFamilyName">Family name</label>
+                        <input type="text" id="newFamilyName" maxlength="80" required placeholder="e.g. The Mathew Family">
+                        <p id="createFamilyMessage" role="status" aria-live="polite"></p>
+                        <button type="submit" class="primary-button">Create Family</button>
+                    </form>
+                    <form id="joinFamilyForm">
+                        <h3>Join a Family</h3>
+                        <label for="familyInviteCode">Six digit family code</label>
+                        <input type="text" id="familyInviteCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456">
+                        <p id="joinFamilyMessage" role="status" aria-live="polite"></p>
+                        <button type="submit" class="secondary-button">Join Family</button>
+                    </form>
+                </div>
+            </section>
+            <section id="recoverySection" class="family-management">
+                <h2>Data Recovery &amp; Device Cache</h2>
+                <p class="available-balance-note">If your cloud budget was emptied by the foreign-key sync bug, check whether this device’s browser cache still holds a copy of your pockets and transactions.</p>
+                <button type="button" id="checkLocalBackupButton" class="secondary-button">Check This Device's Cache</button>
+                <div id="recoveryResults" hidden style="margin-top: 14px;">
+                    <p id="recoveryStatusMessage" style="font-weight: 600;"></p>
+                    <div id="recoveryDetailsPreview" style="margin: 8px 0; font-size: 13px; color: var(--muted);"></div>
+                    <button type="button" id="restoreBackupToCloudButton" class="primary-button" hidden>Restore Found Data to Cloud</button>
+                </div>
+            </section>
+        </section>
+    </section>
+
+    <section id="familyChatPage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1 id="familyChatTitle">Chat</h1><p>Messages shared with your family</p></div>
+            <button type="button" id="familyChatBackToHome" class="text-button">← Dashboard</button>
+        </header>
+        <section class="summary-card family-chat-panel">
+            <p id="familyChatStatus" class="family-chat-status" role="status" aria-live="polite"></p>
+            <button type="button" id="loadOlderFamilyMessages" class="text-button" hidden>Load earlier messages</button>
+            <div id="familyChatMessages" class="family-chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+            <form id="familyChatForm" class="family-chat-form">
+                <label for="familyChatInput">Message</label>
+                <div class="family-chat-compose">
+                    <div class="family-chat-input-wrap">
+                        <textarea id="familyChatInput" rows="2" maxlength="2000" required placeholder="Write a message to your family…"></textarea>
+                        <div id="familyChatMentionSuggestions" class="family-chat-mention-suggestions" role="listbox" aria-label="Family member suggestions" hidden></div>
+                    </div>
+                    <button type="submit" class="primary-button">Send</button>
+                </div>
+                <small>Press Enter to send, Shift+Enter for a new line. Type @ to mention someone. Click your message to edit or delete it.</small>
+            </form>
+        </section>
+    </section>
+
+    <section id="setupPage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1>Budget Setup</h1><p>Manage your monthly budget</p></div>
+            <button type="button" id="backToHome" class="text-button">← Dashboard</button>
+        </header>
+        <section class="summary-card">
+            <p>Monthly Income</p><h2 id="setupIncome">₹0</h2>
+            <div class="summary-details">
+                <div><p>Budgeted</p><h3 id="setupBudgeted">₹0</h3></div>
+                <div><p>Unallocated</p><h3 id="setupUnallocated">₹0</h3></div>
+            </div>
+        </section>
+        <section class="summary-card">
+            <label for="monthlyIncomeInput">Monthly Income (<span class="currency-symbol">₹</span>)</label>
+            <input type="number" id="monthlyIncomeInput" min="0" step="any" required>
+            <h2>Budget Period</h2>
+            <div class="history-date-filters">
+                <div><label for="budgetStartDateInput">From date</label><input type="date" id="budgetStartDateInput" required></div>
+                <div><label for="budgetEndDateInput">To date</label><input type="date" id="budgetEndDateInput" required></div>
+            </div>
+            <label for="budgetCycleMode">Next budget period</label>
+            <select id="budgetCycleMode">
+                <option value="30days">Next 30 days</option>
+                <option value="monthEnd">Until end of the month</option>
+            </select>
+            <p id="budgetPeriodMessage" role="status"></p>
+            <p class="available-balance-note">Choose how the next period is set after this one expires. Previous transactions remain in Transaction History.</p>
+            <h2>Your Pockets</h2>
+            <p id="setupEnvelopeCount">0 pockets</p>
+            <div id="setupEnvelopeList"></div>
+            <button type="button" id="addEnvelopeButton" class="primary-button">+ Add Pocket</button>
+        </section>
+    </section>
+
+    <section id="editEnvelopePage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1>Edit Pocket</h1><p>Update this pocket or delete it</p></div>
+            <button type="button" id="cancelEditEnvelope" class="text-button">← Budget Setup</button>
+        </header>
+        <section class="summary-card">
+            <form id="editEnvelopeForm">
+                <label for="editEnvelopeName">Pocket Name</label>
+                <input type="text" id="editEnvelopeName" maxlength="50" required>
+                <div class="pocket-icon-selector">
+                    <span class="pocket-icon-caption">Pocket icon</span>
+                    <details class="pocket-icon-dropdown">
+                        <summary class="pocket-icon-summary"><span id="editPocketIconPreview" class="pocket-icon-summary-badge"></span><span class="pocket-icon-summary-label"><small>Selected icon</small><strong id="editPocketIconName">General</strong></span><span class="pocket-icon-chevron" aria-hidden="true">⌄</span></summary>
+                        <div class="pocket-icon-menu"><div id="editPocketIconPicker" class="pocket-icon-grid" role="radiogroup" aria-label="Pocket icon" data-preview-id="editPocketIconPreview" data-label-id="editPocketIconName"></div></div>
+                    </details>
+                    <input type="hidden" id="editEnvelopeIcon" value="general">
+                </div>
+                <label for="editEnvelopeBudget">Monthly Budget (<span class="currency-symbol">₹</span>)</label>
+                <input type="number" id="editEnvelopeBudget" min="0" step="any" required>
+                <p id="editEnvelopePreviousBudgetNote" class="available-balance-note"></p>
+                <p id="editEnvelopeSpentNote"></p>
+                <p id="editEnvelopeUnallocated" class="available-balance-note"></p>
+                <p id="editEnvelopeMessage" role="status"></p>
+                <button type="submit" class="primary-button">Save Changes</button>
+                <button type="button" id="deleteEnvelopeButton" class="danger-button">Delete Pocket</button>
+            </form>
+        </section>
+    </section>
+
+    <section id="addEnvelopePage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1>Add Pocket</h1><p>Allocate money to a category</p></div>
+            <button type="button" id="cancelAddEnvelope" class="text-button">← Cancel</button>
+        </header>
+        <section class="summary-card">
+            <div class="summary-details">
+                <div><p>Monthly Income</p><h3 id="addEnvelopeIncome">₹0</h3></div>
+                <div><p>Budgeted</p><h3 id="addEnvelopeBudgeted">₹0</h3></div>
+            </div>
+            <p>Available to allocate</p><h2 id="addEnvelopeAvailable">₹0</h2>
+        </section>
+        <section class="summary-card">
+            <form id="addEnvelopeForm">
+                <label for="envelopeName">Pocket Name</label>
+                <input type="text" id="envelopeName" maxlength="50" required placeholder="e.g. Groceries">
+                <div class="pocket-icon-selector">
+                    <span class="pocket-icon-caption">Pocket icon</span>
+                    <details class="pocket-icon-dropdown">
+                        <summary class="pocket-icon-summary"><span id="addPocketIconPreview" class="pocket-icon-summary-badge"></span><span class="pocket-icon-summary-label"><small>Selected icon</small><strong id="addPocketIconName">General</strong></span><span class="pocket-icon-chevron" aria-hidden="true">⌄</span></summary>
+                        <div class="pocket-icon-menu"><div id="addPocketIconPicker" class="pocket-icon-grid" role="radiogroup" aria-label="Pocket icon" data-preview-id="addPocketIconPreview" data-label-id="addPocketIconName"></div></div>
+                    </details>
+                    <input type="hidden" id="envelopeIcon" value="general">
+                </div>
+                <label for="envelopeBudget">Monthly Budget (<span class="currency-symbol">₹</span>)</label>
+                <input type="number" id="envelopeBudget" min="0.01" step="any" required placeholder="Enter budget">
+                <p id="addEnvelopeMessage" role="status"></p>
+                <button type="submit" class="primary-button">Save Pocket</button>
+                <button type="button" id="addAnotherEnvelope" class="secondary-button">Save & Add Another</button>
+            </form>
+        </section>
+    </section>
+
+    <section id="transactionPage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1>Add Transaction</h1><p>Record a spending transaction</p></div>
+            <button type="button" id="cancelTransaction" class="text-button">← Cancel</button>
+        </header>
+        <section class="summary-card">
+            <form id="transactionForm">
+                <label for="transactionDate">Date</label>
+                <input type="date" id="transactionDate" required>
+                <div class="transaction-amount-entry">
+                    <label for="transactionAmount">Amount (<span class="currency-symbol">₹</span>)</label>
+                    <input type="text" id="transactionAmount" inputmode="decimal" autocomplete="off" maxlength="64" required aria-controls="transactionCalculator" aria-expanded="false" placeholder="Enter amount">
+                    <section id="transactionCalculator" class="transaction-calculator" aria-label="Transaction amount calculator" hidden>
+                    <div class="transaction-calculator-keys">
+                        <button type="button" data-calculator-action="clear" class="calculator-utility-key">C</button>
+                        <button type="button" data-calculator-key="/" aria-label="Divide">÷</button>
+                        <button type="button" data-calculator-key="*" aria-label="Multiply">×</button>
+                        <button type="button" data-calculator-action="backspace" aria-label="Backspace" class="calculator-utility-key">⌫</button>
+                        <button type="button" data-calculator-key="7">7</button>
+                        <button type="button" data-calculator-key="8">8</button>
+                        <button type="button" data-calculator-key="9">9</button>
+                        <button type="button" data-calculator-key="-" aria-label="Subtract">−</button>
+                        <button type="button" data-calculator-key="4">4</button>
+                        <button type="button" data-calculator-key="5">5</button>
+                        <button type="button" data-calculator-key="6">6</button>
+                        <button type="button" data-calculator-key="+" aria-label="Add">+</button>
+                        <button type="button" data-calculator-key="1">1</button>
+                        <button type="button" data-calculator-key="2">2</button>
+                        <button type="button" data-calculator-key="3">3</button>
+                        <button type="button" data-calculator-action="calculate" class="calculator-equals-key">=</button>
+                        <button type="button" data-calculator-key="0" class="calculator-zero-key">0</button>
+                        <button type="button" data-calculator-key=".">.</button>
+                    </div>
+                    <p id="transactionCalculatorMessage" class="calculator-message" role="status" aria-live="polite"></p>
+                    <button type="button" id="useCalculatedAmount" class="primary-button calculator-use-button">Enter</button>
+                    </section>
+                </div>
+                <label for="transactionEnvelope">Pocket</label>
+                <select id="transactionEnvelope" required><option value="">Select a pocket</option></select>
+                <label for="transactionDescription">Description</label>
+                <input type="text" id="transactionDescription" maxlength="100" required placeholder="What did you spend on?">
+                <p id="transactionMessage" role="status"></p>
+                <button type="submit" class="primary-button">Save Transaction</button>
+                <button type="button" id="saveAndAddNewTransaction" class="secondary-button">Save &amp; Add New</button>
+            </form>
+        </section>
+    </section>
+
+    <section id="historyPage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1 id="historyTitle">Transaction History</h1><p id="historySubtitle">Review your recorded transactions</p></div>
+            <button type="button" id="historyBackToHome" class="text-button">← Dashboard</button>
+        </header>
+        <section class="summary-card">
+            <div class="history-toolbar">
+                <div class="history-selection-controls">
+                    <button type="button" id="selectAllHistoryTransactions" class="secondary-button" hidden>Select all</button>
+                    <button type="button" id="eraseSelectedHistoryTransactions" class="danger-button" hidden>Erase all</button>
+                </div>
+                <div class="history-tabs" role="tablist" aria-label="Transaction period">
+                    <button type="button" id="toggleCurrentTransactions" class="history-tab active" role="tab" aria-selected="true">This Month</button>
+                    <button type="button" id="togglePreviousTransactions" class="history-tab" role="tab" aria-selected="false">Previous Months</button>
+                </div>
+                <span id="historyCount">0 transactions</span>
+            </div>
+            <p id="historyArchiveMessage" role="status"></p>
+            <div id="previousTransactionsFilters" class="history-date-filters" hidden>
+                <div><label for="previousTransactionsFrom">From date</label><input type="date" id="previousTransactionsFrom"></div>
+                <div><label for="previousTransactionsTo">To date</label><input type="date" id="previousTransactionsTo"></div>
+                <button type="button" id="clearPreviousTransactionDates" class="secondary-button">Clear dates</button>
+            </div>
+            <form id="editTransactionForm" class="transaction-edit-form" hidden>
+                <h2>Modify Transaction</h2>
+                <input type="hidden" id="editTransactionId">
+                <label for="editTransactionDate">Date</label><input type="date" id="editTransactionDate" required>
+                <label for="editTransactionAmount">Amount (<span class="currency-symbol">₹</span>)</label><input type="number" id="editTransactionAmount" min="0.01" step="any" required>
+                <label for="editTransactionEnvelope">Pocket</label><select id="editTransactionEnvelope" required></select>
+                <label for="editTransactionDescription">Description</label><input type="text" id="editTransactionDescription" maxlength="100" required>
+                <div class="form-actions"><button type="submit" class="primary-button">Save Changes</button><button type="button" id="cancelEditTransaction" class="secondary-button">Cancel</button></div>
+                <p id="editTransactionMessage" role="status"></p>
+            </form>
+            <div id="transactionHistoryList"></div>
+            <p id="historyEmptyMessage">No transactions recorded yet.</p>
+        </section>
+    </section>
+
+    <!-- TRANSFER PAGE -->
+    <section id="transferPage" class="dashboard" hidden>
+        <header class="dashboard-header">
+            <div><h1>Transfer Between Pockets</h1><p>Move budget between categories</p></div>
+            <button type="button" id="transferBackToHome" class="text-button">← Dashboard</button>
+        </header>
+
+        <section class="summary-card">
+            <p>Total monthly budget</p>
+            <h2 id="transferAvailable">₹0</h2>
+        </section>
+
+        <section class="summary-card">
+            <form id="transferForm">
+                <label for="transferFrom">Transfer From</label>
+                <select id="transferFrom" required>
+                    <option value="">Select source pocket</option>
+                </select>
+
+                <div id="sourceBalanceCard" class="source-balance-card" hidden>
+                    <p>Selected pocket balance</p>
+                    <div class="balance-row"><span>Budget</span><strong id="sourceBudget">₹0</strong></div>
+                    <div class="balance-row"><span>Spent</span><strong id="sourceSpent">₹0</strong></div>
+                    <div class="balance-row"><span>Available to transfer</span><strong id="sourceAvailable">₹0</strong></div>
+                </div>
+
+                <label for="transferTo">Transfer To</label>
+                <select id="transferTo" required>
+                    <option value="">Select destination pocket</option>
+                </select>
+
+                <label for="transferAmount">Amount (<span class="currency-symbol">₹</span>)</label>
+                <input type="number" id="transferAmount" min="0.01" step="any" required placeholder="Enter amount">
+
+                <p id="transferMessage" role="status"></p>
+                <button type="submit" class="primary-button">Transfer Budget</button>
+            </form>
+        </section>
+    </section>
+
+</main>
+<footer class="site-footer">
+    <strong class="site-footer-brand">MonetaTribe</strong>
+    <p>Smarter family budgeting. Together.</p>
+    <p class="site-footer-copyright">© 2026 Nayron Labs. All rights reserved.</p>
+    <nav class="site-footer-links" aria-label="Legal and contact information">
+        <a href="privacy-policy.html">Privacy Policy</a><span aria-hidden="true">·</span>
+        <a href="terms-and-conditions.html">Terms and Conditions</a><span aria-hidden="true">·</span>
+        <a href="mailto:info@monetatribe.com">Contact Us</a>
+    </nav>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
